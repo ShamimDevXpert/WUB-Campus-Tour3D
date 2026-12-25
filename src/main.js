@@ -124,7 +124,7 @@ async function start() {
       run.timer = setTimeout(() => tour === run && step(), 6500);
     });
   }
-  rig.onUserMove = () => { if (tour) setTour(false); };
+  rig.onUserMove = () => { if (tour) setTour(false); $('hint').hidden = true; };
 
   // Walk
   let walking = false;
@@ -225,6 +225,7 @@ async function start() {
   progress(1);
   $('loader').classList.add('done'); setTimeout(() => { $('loader').hidden = true; }, 700);
   document.body.classList.add('ready');
+  hint(touch ? 'Drag to turn, pinch to zoom' : 'Drag to turn, scroll to zoom');
 }
 
 start().catch((e) => { console.error(e); fail('The campus could not be loaded. Reload the page to try again.'); });
