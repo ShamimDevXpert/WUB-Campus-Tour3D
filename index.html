@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WUB campus 3D tour</title>
+<meta name="claude:search" content="An interactive 3D tour of the World University of Bangladesh permanent campus in Uttara, Dhaka. Visitors fly between the main building, entrance, field, buses, roof gardens and lake, change the time of day, take a guided tour or walk around on foot.">
+<meta name="description" content="Explore the World University of Bangladesh permanent campus in Uttara, Dhaka, in 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c3f94">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c3f94'/%3E%3Cpath d='M6 10l4 13 6-11 6 11 4-13' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the World University of Bangladesh campus. Drag to look around, scroll or pinch to zoom."></canvas>
+<div id="tags" hidden></div>
+
+<header>
+  <h1>WUB campus</h1>
+  <p id="place" aria-live="polite"></p>
+</header>
+
+<nav id="tools" aria-label="View options">
+  <button type="button" id="tour" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Tour</span></button>
+  <button type="button" id="walk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.4" r="1.9" fill="currentColor"/><path d="M12.4 8.4 9 10.2 8 13.4M12.4 8.4l-1 6 3.2 2.6 1 4.4M11.4 14.4 10 18l-2.6 3.2M13 9.4l1.8 2.6 3 .9"/></svg><span>Walk</span></button>
+  <button type="button" id="names" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Names</span></button>
+  <button type="button" id="info" aria-pressed="false" aria-controls="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.7v.1"/></svg><span>About</span></button>
+</nav>
+
+<div id="hint" role="status" hidden></div>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+
+<footer>
+  <p id="note" hidden></p>
+  <div id="times" role="group" aria-label="Time of day"></div>
+  <div id="places" role="group" aria-label="Places"></div>
+</footer>
+
+<section id="about" role="dialog" aria-labelledby="about-title" hidden>
+  <button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <h2 id="about-title">World University of Bangladesh</h2>
+  <p>This is a 3D view of the permanent campus in Uttara, Dhaka. The university was founded in 2003.</p>
+  <dl>
+    <dt>Address</dt><dd>Avenue 6 and Lake Drive Road, Sector 17/H, Uttara, Dhaka 1230</dd>
+    <dt>Architect</dt><dd>4Walls Inside Outside</dd>
+    <dt>Phone</dt><dd>09643204060, ext. 111 to 114</dd>
+    <dt>Website</dt><dd><a href="https://wub.edu.bd" target="_blank" rel="noopener">wub.edu.bd</a></dd>
+  </dl>
+  <h3>How to look around</h3>
+  <p>Drag to turn, scroll or pinch to zoom, and drag with two fingers or the right mouse button to move. Tour visits every place for you, and Walk puts you on the campus road.</p>
+  <h3>How accurate it is</h3>
+  <p>The front and back of the building are modelled by eye from photographs, not from drawings. The two ends of the building, the lake’s position, the trees and the surrounding neighbourhood are approximate. Rooms inside are not shown.</p>
+  <p class="small">An unofficial model. It is not published by the university.</p>
+</section>
+
+<div id="loader"><div><strong>WUB campus</strong><p id="status" role="status">Loading</p><div class="track"><i id="bar"></i></div></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
