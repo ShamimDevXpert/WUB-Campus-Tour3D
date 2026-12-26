@@ -1,3 +1,4 @@
+import { drawLogo } from '../logo.js';
 import * as THREE from 'three';
 import { Batch } from '../util.js';
 import { sign } from '../textures.js';
@@ -66,17 +67,6 @@ class Wall {
       this.rail(M, a0, a1, L[f], -0.05, 0.9);
     }
   }
-}
-
-/** Simple shield emblem in the university's teal. Swap for the official logo file if you have one. */
-function emblem(x, cx, cy, s, colour) {
-  x.save(); x.translate(cx, cy); x.scale(s / 100, s / 100); x.fillStyle = colour; x.strokeStyle = colour;
-  x.beginPath(); x.moveTo(-34, -44); x.quadraticCurveTo(0, -30, 34, -44); x.quadraticCurveTo(46, 14, 0, 40); x.quadraticCurveTo(-46, 14, -34, -44); x.fill();
-  x.fillStyle = '#fff'; x.beginPath(); x.arc(0, -6, 19, 0, 7); x.fill();
-  x.lineWidth = 3; x.beginPath(); x.arc(0, -6, 13, 0, 7); x.moveTo(-13, -6); x.lineTo(13, -6); x.moveTo(0, -19); x.lineTo(0, 7); x.stroke();
-  x.beginPath(); x.ellipse(0, -6, 6, 13, 0, 0, 7); x.stroke();
-  x.lineWidth = 8; x.beginPath(); x.moveTo(-46, 28); x.quadraticCurveTo(0, 74, 46, 28); x.stroke();
-  x.restore();
 }
 
 function addSign(group, tex, w, h, pos, rotY, lights, { lit = 0.9, transparent = true } = {}) {
@@ -292,7 +282,7 @@ export function createBuilding(M, lights) {
   const wub = sign(1024, 560, (x, w, h) => {
     x.fillStyle = '#e9e7e0'; x.fillRect(0, 0, w, h);
     x.fillStyle = 'rgba(80,84,90,.35)'; for (let i = 0; i < w; i += 16) x.fillRect(i, 0, 3, h);
-    emblem(x, w / 2, 122, 175, '#128a86');
+    drawLogo(x, w / 2, 134, 372);
     x.font = `800 300px ${serif}`; x.textAlign = 'center'; x.fillStyle = '#0a2c55'; x.fillText('W U B', w / 2 + 6, 506); x.fillStyle = '#1f5f9e'; x.fillText('W U B', w / 2, 500);
   });
   addSign(g, wub, 9.8, 5, [-14.4, 24.5, -13.17], Math.PI, lights, { transparent: false });
@@ -316,4 +306,3 @@ export function createBuilding(M, lights) {
   const entrance = createEntrance(M); g.add(entrance.group);
   return { group: g, entrance, blocks: [[-39.6, HALL.x0, -13.7, 13.4], [HALL.x1, 39.6, -13.7, 13.4], [HALL.x0, HALL.x1, -13.7, HALL.z0], [14.2, 15, 12.8, 21], [27, 27.8, 12.8, 21], ...entrance.solids] };
 }
-export { emblem };

@@ -15,6 +15,7 @@ npm run build    # static site in dist/, ready for Vercel or any host
 | The building | `src/world/building.js` |
 | Road, field, trees, lake, people | `src/world/site.js` |
 | Morning, afternoon, sunset, night | `src/world/sky.js` |
+| Logo on the loading screen, About, roof signs and buses | `src/assets/wub-logo.webp` |
 | Address and other facts in About | `index.html` |
 | Rooms: names, captions, where visitors stand | `src/rooms.js` |
 | Entrance stairs and hall | `src/world/entrance.js` |
@@ -22,7 +23,7 @@ npm run build    # static site in dist/, ready for Vercel or any host
 | Chairs, desks, lab equipment, indoor materials | `src/world/furniture.js` |
 
 The front and back of the building are modelled by eye from photographs. The two ends, the lake's position and the
-neighbourhood are approximate. The shield emblem is a simple stand-in for the official logo.
+neighbourhood are approximate.
 
 Inside, the entrance stairs, glass lobby and balcony follow photographs. The computer, electrical and science labs use the
 furniture and equipment in WUB's published lab photos (https://eee.wub.edu.bd/main/lab_facilities). The hall, corridor,

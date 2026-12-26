@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rng, Batch } from '../util.js';
 import { sign, glow } from '../textures.js';
-import { emblem } from './building.js';
+import { drawLogo } from '../logo.js';
 
 /** University bus: navy over white over red, as in the campus photographs. Front is +x. */
 export function createBus(M, lights) {
@@ -42,8 +42,8 @@ export function createBus(M, lights) {
   }), toneMapped: true }));
   plate.position.set(5.36, 2.72, 0); plate.rotation.y = Math.PI / 2; g.add(plate);
   const words = sign(1024, 160, (x, w) => {
-    x.fillStyle = '#fff'; x.font = '600 84px "Roboto Serif",serif'; x.fillText('WORLD UNIVERSITY', 150, 80, w - 160);
-    x.font = '500 44px "Roboto Serif",serif'; x.fillText('OF BANGLADESH', 330, 138); emblem(x, 64, 82, 120, '#4cc4c0');
+    x.fillStyle = '#fff'; x.font = '600 84px "Roboto Serif",serif'; x.fillText('WORLD UNIVERSITY', 160, 80, w - 170);
+    x.font = '500 44px "Roboto Serif",serif'; x.fillText('OF BANGLADESH', 330, 138); drawLogo(x, 74, 80, 146);
   });
   const wm = new THREE.MeshStandardMaterial({ map: words, transparent: true, roughness: 0.5 });
   for (const z of [-1, 1]) {

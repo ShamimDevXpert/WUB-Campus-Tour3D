@@ -6,8 +6,8 @@
 <meta name="claude:search" content="An interactive 3D tour of the World University of Bangladesh permanent campus in Uttara, Dhaka. Visitors fly between the main building, entrance, field, buses, roof gardens and lake, go inside to see the lobby, classrooms, labs, library and canteen, change the time of day, take a guided tour or walk around on foot.">
 <meta name="description" content="Explore the World University of Bangladesh permanent campus in Uttara, Dhaka, in 3D, outside and inside.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c3f94">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c3f94'/%3E%3Cpath d='M6 10l4 13 6-11 6 11 4-13' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/src/assets/icon.png">
 </head>
 <body>
 <canvas id="view" aria-label="3D view of the World University of Bangladesh campus. Drag to look around, scroll or pinch to zoom."></canvas>
@@ -40,6 +40,7 @@
 
 <section id="about" role="dialog" aria-labelledby="about-title" hidden>
   <button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <img class="logo" src="/src/assets/wub-logo.webp" width="627" height="404" alt="">
   <h2 id="about-title">World University of Bangladesh</h2>
   <p>This is a 3D view of the permanent campus in Uttara, Dhaka. The university was founded in 2003.</p>
   <dl>
@@ -56,7 +57,13 @@
   <p class="small">An unofficial model. It is not published by the university.</p>
 </section>
 
-<div id="loader"><div><strong>WUB campus</strong><p id="status" role="status">Loading</p><div class="track"><i id="bar"></i></div></div></div>
+<div id="loader">
+  <div class="mark"><div class="ring" aria-hidden="true"></div><img src="/src/assets/wub-logo.webp" width="627" height="404" alt="World University of Bangladesh logo"></div>
+  <strong>WUB campus</strong>
+  <p id="status" role="status">Loading</p>
+  <div class="track"><i id="bar"></i></div>
+  <p class="small">An unofficial 3D model</p>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ import { wind } from './world/vegetation.js';
 import { CameraRig } from './controls.js';
 import { PLACES, WALK_START } from './places.js';
 import { groundHeight } from './world/entrance.js';
+import { logoReady } from './logo.js';
 import { ROOMS, BASIS, FLOOR, roomAt } from './rooms.js';
 import { clamp, smooth } from './util.js';
 
@@ -50,7 +51,7 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.4, 5000);
 
   progress(0.1, 'Loading signs');
-  await Promise.allSettled(['700 40px "Anek Bangla"', '800 40px "Roboto Serif"', '600 40px "Roboto Serif"'].map((f) => document.fonts.load(f, f.includes('Bangla') ? 'ওয়ার্ল্ড ইউনিভার্সিটি' : 'WUB')));
+  await Promise.allSettled([logoReady, ...['700 40px "Anek Bangla"', '800 40px "Roboto Serif"', '600 40px "Roboto Serif"'].map((f) => document.fonts.load(f, f.includes('Bangla') ? 'ওয়ার্ল্ড ইউনিভার্সিটি' : 'WUB'))]);
   progress(0.22, 'Mixing materials'); await nextFrame();
   const M = createMaterials(), signs = [];
   progress(0.45, 'Raising the building'); await nextFrame();
