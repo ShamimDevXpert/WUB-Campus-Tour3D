@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>WUB campus 3D tour</title>
-<meta name="claude:search" content="An interactive 3D tour of the World University of Bangladesh permanent campus in Uttara, Dhaka. Visitors fly between the main building, entrance, field, buses, roof gardens and lake, change the time of day, take a guided tour or walk around on foot.">
-<meta name="description" content="Explore the World University of Bangladesh permanent campus in Uttara, Dhaka, in 3D.">
+<meta name="claude:search" content="An interactive 3D tour of the World University of Bangladesh permanent campus in Uttara, Dhaka. Visitors fly between the main building, entrance, field, buses, roof gardens and lake, go inside to see the lobby, classrooms, labs, library and canteen, change the time of day, take a guided tour or walk around on foot.">
+<meta name="description" content="Explore the World University of Bangladesh permanent campus in Uttara, Dhaka, in 3D, outside and inside.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c3f94">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c3f94'/%3E%3Cpath d='M6 10l4 13 6-11 6 11 4-13' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -16,16 +16,20 @@
 <header>
   <h1>WUB campus</h1>
   <p id="place" aria-live="polite"></p>
+  <p id="basis" hidden></p>
 </header>
 
 <nav id="tools" aria-label="View options">
   <button type="button" id="tour" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Tour</span></button>
+  <button type="button" id="inside" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5L14 3v18M4 21h16M14 5h4v16"/><circle cx="11" cy="12.4" r=".9" fill="currentColor"/></svg><span>Inside</span></button>
   <button type="button" id="walk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.4" r="1.9" fill="currentColor"/><path d="M12.4 8.4 9 10.2 8 13.4M12.4 8.4l-1 6 3.2 2.6 1 4.4M11.4 14.4 10 18l-2.6 3.2M13 9.4l1.8 2.6 3 .9"/></svg><span>Walk</span></button>
   <button type="button" id="names" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Names</span></button>
   <button type="button" id="info" aria-pressed="false" aria-controls="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.7v.1"/></svg><span>About</span></button>
 </nav>
 
 <div id="hint" role="status" hidden></div>
+<button type="button" id="lift" hidden></button>
+<div id="fade" aria-hidden="true"></div>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 
 <footer>
@@ -45,9 +49,10 @@
     <dt>Website</dt><dd><a href="https://wub.edu.bd" target="_blank" rel="noopener">wub.edu.bd</a></dd>
   </dl>
   <h3>How to look around</h3>
-  <p>Drag to turn, scroll or pinch to zoom, and drag with two fingers or the right mouse button to move. Tour visits every place for you, and Walk puts you on the campus road.</p>
+  <p>Drag to turn, scroll or pinch to zoom, and drag with two fingers or the right mouse button to move. Tour visits every place for you, and Walk puts you on the campus road. Inside takes you into the building, where you can walk from room to room or see all rooms from above.</p>
   <h3>How accurate it is</h3>
-  <p>The front and back of the building are modelled by eye from photographs, not from drawings. The two ends of the building, the lake’s position, the trees and the surrounding neighbourhood are approximate. Rooms inside are not shown.</p>
+  <p>The front and back of the building are modelled by eye from photographs, not from drawings. The two ends of the building, the lake’s position, the trees and the surrounding neighbourhood are approximate.</p>
+  <p>Inside, the entrance stairs, glass lobby and balcony follow photographs. The computer, electrical and science labs use the furniture and equipment shown in <a href="https://eee.wub.edu.bd/main/lab_facilities" target="_blank" rel="noopener">WUB’s lab photos</a>. The entrance hall, corridor, classrooms, studio, library and canteen are illustrative, and so is the position of every room on the floor. Each room says which kind it is.</p>
   <p class="small">An unofficial model. It is not published by the university.</p>
 </section>
 

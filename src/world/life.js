@@ -61,13 +61,14 @@ const SHIRTS = [0xf2f2ee, 0x2c4a8c, 0x7c1f2b, 0x2f6e5a, 0xd9b44a, 0x6b3f78, 0x9c
 const LEGS = [0x20242c, 0x2c3850, 0x4a4a4c, 0x6a5b48];
 const SKIN = [0x8a5a3c, 0xa06a48, 0x74492f, 0xb07c58];
 
-/** Students: walkers follow straight paths, others stand or sit in groups. */
-export function createPeople(paths, groups) {
+/** Students: walkers follow straight paths, others stand or sit in groups, or use chairs [x, z, turn, extra height]. */
+export function createPeople(paths, groups, chairs = [], ground = 0.09, material = null) {
   const r = rng(1234), list = [];
   for (const [x0, z0, x1, z1, n] of paths) for (let i = 0; i < n; i++) list.push({ walk: true, x0, z0, x1, z1, len: Math.hypot(x1 - x0, z1 - z0), t: r(), v: 1.05 + r() * 0.5, side: (r() - 0.5) * 1.8, ph: r() * 6 });
   for (const [x, z, n, sit] of groups) for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.283 + r() * 0.5, d = 0.45 + n * 0.13; list.push({ x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, ry: -a - Math.PI / 2, sit, ph: r() * 6 });
   }
+  for (const [x, z, ry, up = 0] of chairs) list.push({ x, z, ry, up, sit: true, chair: true, ph: r() * 6 });
   const N = list.length, group = new THREE.Group();
   const lathe = (pts, seg = 10) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
   const parts = {
@@ -77,11 +78,12 @@ export function createPeople(paths, groups) {
     hair: new THREE.SphereGeometry(0.115, 12, 8, 0, 6.3, 0, 1.75).scale(0.98, 1.15, 1.08).rotateX(-0.35).translate(0, 1.665, -0.012),
     leg: new THREE.CylinderGeometry(0.075, 0.055, 0.84, 7).translate(0, -0.42, 0),
     arm: new THREE.CylinderGeometry(0.048, 0.036, 0.6, 6).translate(0, -0.29, 0),
+    shin: new THREE.CylinderGeometry(0.052, 0.045, 0.44, 7).translate(0, -0.22, 0), thigh: new THREE.CylinderGeometry(0.078, 0.062, 0.44, 7).translate(0, -0.2, 0),
     bag: new THREE.BoxGeometry(0.27, 0.38, 0.14).translate(0, 1.2, -0.2),
   };
-  const mat = new THREE.MeshLambertMaterial();
+  const mat = material ?? new THREE.MeshLambertMaterial();
   const mesh = (geo, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; group.add(m); return m; };
-  const I = { torso: mesh(parts.torso, N), dress: mesh(parts.dress, N), head: mesh(parts.head, N), hair: mesh(parts.hair, N), leg: mesh(parts.leg, N * 2), arm: mesh(parts.arm, N * 2), bag: mesh(parts.bag, N) };
+  const I = { torso: mesh(parts.torso, N), dress: mesh(parts.dress, N), head: mesh(parts.head, N), hair: mesh(parts.hair, N), leg: mesh(parts.leg, N * 2), arm: mesh(parts.arm, N * 2), bag: mesh(parts.bag, N), ...(chairs.length ? { shin: mesh(parts.shin, N * 2), thigh: mesh(parts.thigh, N * 2) } : {}) };
   const shadowMat = new THREE.MeshBasicMaterial({ map: glow(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false });
   const shadow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), shadowMat, N); shadow.frustumCulled = false; group.add(shadow);
   const c = new THREE.Color(), pick = (a) => a[(r() * a.length) | 0];
@@ -89,7 +91,7 @@ export function createPeople(paths, groups) {
     q.dress = r() < 0.4 && !q.sit; q.scarf = q.dress && r() < 0.5; q.bag = q.walk && r() < 0.6; q.h = 0.93 + r() * 0.1;
     const top = pick(SHIRTS), skin = pick(SKIN), legs = pick(LEGS);
     I.torso.setColorAt(i, c.set(top)); I.dress.setColorAt(i, c.set(top)); I.head.setColorAt(i, c.set(skin)); I.hair.setColorAt(i, c.set(q.scarf ? pick(SHIRTS) : 0x17130f)); I.bag.setColorAt(i, c.set(pick([0x23262c, 0x37465c, 0x5a2f2a])));
-    for (const k of [0, 1]) { I.leg.setColorAt(i * 2 + k, c.set(legs)); I.arm.setColorAt(i * 2 + k, c.set(top)); }
+    for (const k of [0, 1]) { for (const p of [I.leg, I.shin, I.thigh]) p?.setColorAt(i * 2 + k, c.set(legs)); I.arm.setColorAt(i * 2 + k, c.set(top)); }
   });
   const o = new THREE.Object3D(), w = new THREE.Matrix4(), j = new THREE.Object3D(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const pose = (q, i, time) => {
@@ -99,16 +101,20 @@ export function createPeople(paths, groups) {
       const dx = (q.x1 - q.x0) / q.len, dz = (q.z1 - q.z0) / q.len, e = back ? -1 : 1;
       o.position.x = q.x0 + (q.x1 - q.x0) * k - dz * q.side; o.position.z = q.z0 + (q.z1 - q.z0) * k + dx * q.side; o.rotation.y = Math.atan2(dx * e, dz * e);
       swing = Math.sin(time * q.v * 4.6 + q.ph) * 0.52; y = Math.abs(Math.cos(time * q.v * 4.6 + q.ph)) * 0.025;
-    } else { o.position.x = q.x; o.position.z = q.z; o.rotation.y = q.ry + Math.sin(time * 0.4 + q.ph) * 0.12; if (q.sit) y = -0.68; }
+    } else { o.position.x = q.x; o.position.z = q.z; o.rotation.y = q.ry + Math.sin(time * 0.4 + q.ph) * 0.12; if (q.chair) y = -0.36 + q.up; else if (q.sit) y = -0.68; }
     o.position.y = y; o.scale.setScalar(q.h); o.updateMatrix();
     for (const k of ['torso', 'head', 'hair']) I[k].setMatrixAt(i, o.matrix);
     I.dress.setMatrixAt(i, q.dress ? o.matrix : zero); I.bag.setMatrixAt(i, q.bag ? o.matrix : zero);
     for (const k of [0, 1]) {
       const s = k ? 1 : -1;
-      j.position.set(s * 0.085, 0.86, 0); j.rotation.set(q.sit ? -1.45 : s * swing, 0, q.sit ? s * 0.25 : 0); j.updateMatrix(); I.leg.setMatrixAt(i * 2 + k, w.multiplyMatrices(o.matrix, j.matrix));
-      j.position.set(s * 0.215, 1.4, 0); j.rotation.set(q.sit ? -0.7 : -s * swing * 0.8, 0, s * 0.1); j.updateMatrix(); I.arm.setMatrixAt(i * 2 + k, w.multiplyMatrices(o.matrix, j.matrix));
+      j.position.set(s * 0.085, 0.86, 0); j.rotation.set(q.sit ? -1.45 : s * swing, 0, q.sit ? s * 0.25 : 0); j.updateMatrix(); I.leg.setMatrixAt(i * 2 + k, q.chair ? zero : w.multiplyMatrices(o.matrix, j.matrix));
+      if (I.shin) {
+        if (q.chair) { j.rotation.set(-1.5, 0, s * 0.1); j.updateMatrix(); } I.thigh.setMatrixAt(i * 2 + k, q.chair ? w.multiplyMatrices(o.matrix, j.matrix) : zero);
+        j.position.set(s * 0.11, 0.86, 0.4); j.rotation.set(0.05, 0, 0); j.updateMatrix(); I.shin.setMatrixAt(i * 2 + k, q.chair ? w.multiplyMatrices(o.matrix, j.matrix) : zero);
+      }
+      j.position.set(s * 0.215, 1.4, 0); j.rotation.set(q.chair ? -0.95 : q.sit ? -0.7 : -s * swing * 0.8, 0, s * 0.1); j.updateMatrix(); I.arm.setMatrixAt(i * 2 + k, w.multiplyMatrices(o.matrix, j.matrix));
     }
-    w.makeTranslation(o.position.x, 0.09, o.position.z); shadow.setMatrixAt(i, w);
+    w.makeTranslation(o.position.x, ground, o.position.z); shadow.setMatrixAt(i, w);
   };
   let first = true;
   return {

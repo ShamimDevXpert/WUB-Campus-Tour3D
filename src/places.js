@@ -5,7 +5,7 @@
 export const PLACES = [
   { id: 'main', name: 'Main building', cam: [-34, 15, 104], at: [0, 11, 0], label: [-4, 27.5, 4], text: 'The permanent campus in Uttara, with its dark sun-shade screens, white frames and planted terraces.' },
   { id: 'air', name: 'From the air', cam: [-98, 82, 122], at: [2, 2, 6], text: 'The whole campus, with the road and field in front and open grassland behind.' },
-  { id: 'entrance', name: 'Entrance', cam: [7, 4.2, 45.5], at: [21.5, 8, 14], label: [21, 17.6, 22.4], text: 'The entrance sits under a raised box screened with red-brown fins.' },
+  { id: 'entrance', name: 'Entrance', cam: [16.6, 3.6, 45.5], at: [21, 7.4, 14], label: [21, 17.6, 22.4], text: 'Marble stairs rise between red and blue walls, under a raised box screened with red-brown fins.' },
   { id: 'field', name: 'Front field', cam: [34, 8, 116], at: [2, 6.5, 36], label: [-10, 5, 82], text: 'The green in front of the campus, where students meet between classes.' },
   { id: 'buses', name: 'University buses', cam: [-47, 3.3, 46.2], at: [-14, 4.6, 36.5], label: [-17.6, 5.4, 41.7], text: 'The navy, white and red university buses line up along the campus road.' },
   { id: 'roof', name: 'Roof gardens', cam: [-47, 33, 38], at: [-17, 15.5, 2], label: [-18, 23.6, 6], text: 'White frames step down over gardens planted on several roof levels.' },

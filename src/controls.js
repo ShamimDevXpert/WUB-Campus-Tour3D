@@ -9,6 +9,7 @@ export class CameraRig {
   constructor(camera, dom, solids, reduced) {
     Object.assign(this, { camera, dom, solids, reduced });
     this.mode = 'orbit'; this.flight = null; this.keys = new Set(); this.stick = { x: 0, y: 0 };
+    this.ground = () => 0; this.pace = 5; this.free = false; // set per mode: floor height, walking speed, no building hull
     this.yaw = 0; this.pitch = 0; this.vel = new THREE.Vector2(); this.bob = 0; this.drift = 0;
     const o = (this.orbit = new OrbitControls(camera, dom));
     Object.assign(o, { enableDamping: true, dampingFactor: 0.07, minDistance: 6, maxDistance: 330, maxPolarAngle: Math.PI * 0.6, zoomSpeed: 0.8, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: false });
@@ -18,7 +19,7 @@ export class CameraRig {
 
   _look() {
     let id = null, px = 0, py = 0;
-    this.dom.addEventListener('pointerdown', (e) => { if (this.mode !== 'walk' || id !== null) return; id = e.pointerId; px = e.clientX; py = e.clientY; this.dom.setPointerCapture(id); });
+    this.dom.addEventListener('pointerdown', (e) => { if (this.mode !== 'walk' || id !== null) return; this.onUserMove?.(); id = e.pointerId; px = e.clientX; py = e.clientY; this.dom.setPointerCapture(id); });
     this.dom.addEventListener('pointermove', (e) => {
       if (this.mode !== 'walk' || e.pointerId !== id) return;
       const k = e.pointerType === 'touch' ? 0.0052 : 0.0034;
@@ -58,6 +59,21 @@ export class CameraRig {
     });
   }
 
+  /** Puts a visitor on their feet at once, for moving between rooms. */
+  stand([x, z], look) {
+    const c = this.camera, y = this.ground(x, z) + EYE;
+    this.flight = null; this.mode = 'walk'; this.orbit.enabled = false; this.vel.set(0, 0);
+    c.position.set(x, y, z); this.floor = y - EYE;
+    const d = new THREE.Vector3(...look).sub(c.position).normalize();
+    this.yaw = Math.atan2(-d.x, -d.z); this.pitch = Math.asin(d.y); c.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+  }
+
+  /** Cuts straight to an orbit view. */
+  cut(cam, at) {
+    this.flight = null; this.mode = 'orbit'; this.orbit.enabled = true;
+    this.camera.position.set(...cam); this.orbit.target.set(...at); this.orbit.update();
+  }
+
   _blocked(x, z) {
     if (Math.abs(x) > 175 || Math.abs(z) > 175) return true;
     return this.solids.some(([x0, x1, z0, z1]) => x > x0 - RADIUS && x < x1 + RADIUS && z > z0 - RADIUS && z < z1 + RADIUS);
@@ -78,7 +94,7 @@ export class CameraRig {
       if (on('KeyQ')) this.yaw += dt * 1.6; if (on('KeyE')) this.yaw -= dt * 1.6;
       const x = clamp((on('KeyD', 'ArrowRight') ? 1 : 0) - (on('KeyA', 'ArrowLeft') ? 1 : 0) + this.stick.x, -1, 1);
       const y = clamp((on('KeyW', 'ArrowUp') ? 1 : 0) - (on('KeyS', 'ArrowDown') ? 1 : 0) + this.stick.y, -1, 1);
-      const l = Math.max(1, Math.hypot(x, y)), speed = on('ShiftLeft', 'ShiftRight') ? 11 : 5;
+      const l = Math.max(1, Math.hypot(x, y)), speed = this.pace * (on('ShiftLeft', 'ShiftRight') ? 2.2 : 1);
       const s = Math.sin(this.yaw), q = Math.cos(this.yaw), e = 1 - Math.exp(-dt * 9);
       this.vel.x += (((q * x - s * y) / l) * speed - this.vel.x) * e; this.vel.y += (((-s * x - q * y) / l) * speed - this.vel.y) * e;
       const steps = Math.max(1, Math.ceil((this.vel.length() * dt) / 0.3)); // small steps so nobody runs through a wall
@@ -88,13 +104,17 @@ export class CameraRig {
         if (!this._blocked(c.position.x, nz)) c.position.z = nz; else this.vel.y = 0;
       }
       this.bob += this.vel.length() * dt * 1.7;
-      c.position.y = EYE + (this.reduced ? 0 : Math.sin(this.bob) * 0.03);
+      const floor = this.ground(c.position.x, c.position.z);
+      this.floor = Math.abs(floor - (this.floor ?? floor)) > 3 ? floor : lerp(this.floor ?? floor, floor, 1 - Math.exp(-dt * 14));
+      c.position.y = this.floor + EYE + (this.reduced ? 0 : Math.sin(this.bob) * 0.03);
+      this.yaw += this.drift * dt * 0.12;
       c.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
       return;
     }
     this.orbit.autoRotate = this.drift !== 0; this.orbit.autoRotateSpeed = this.drift;
     this.orbit.update(dt);
     const t = this.orbit.target; t.set(clamp(t.x, -140, 150), clamp(t.y, 0, 30), clamp(t.z, -140, 140));
+    if (this.free) return;
     if (c.position.y < 1.4) c.position.y = 1.4;
     // Keep the lens out of the building
     if (Math.abs(c.position.x) < 42 && Math.abs(c.position.z) < 17 && c.position.y < 31) {

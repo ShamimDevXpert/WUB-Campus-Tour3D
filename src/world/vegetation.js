@@ -116,26 +116,30 @@ export function hanging(parent, boxes, texture = 'broad') {
   parent.add(m);
 }
 
-export function palms(parent, items) {
+/** Palms. potted ones fan out from the soil, with thin arching stems. */
+export function palms(parent, items, potted = false) {
+  const base0 = potted ? 0.06 : 0.68, half = potted ? 0.03 : 0.058;
   const pos = [], nor = [], uv = [], col = [], idx = [];
   const r = rng(8), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (let f = 0; f < 22; f++) {
-    const a = (f / 22) * 12.566 + r() * 0.3, lift = 0.1 + r() * 0.75, m = new THREE.Matrix4().makeRotationAxis(up, a), len = 0.42, S = 5;
+    const a = (f / 22) * 12.566 + r() * 0.3, lift = potted ? 1.1 + r() * 2 : 0.1 + r() * 0.75, m = new THREE.Matrix4().makeRotationAxis(up, a), len = potted ? 0.5 - lift * 0.09 : 0.42, S = 5;
     const base = pos.length / 3;
     for (let i = 0; i <= S; i++) {
       const t = i / S;
       for (const s of [-1, 0, 1]) {
-        v.set(t * len, 0.68 + lift * t * 0.3 - t * t * 0.42 - Math.abs(s) * 0.035, s * 0.058).applyMatrix4(m);
+        v.set(t * len, base0 + lift * t * 0.3 - t * t * (potted ? 0.12 + lift * 0.08 : 0.42) - Math.abs(s) * 0.035, s * half * (potted ? Math.min(1, t * 2.4 + 0.12) : 1)).applyMatrix4(m);
         pos.push(v.x, v.y, v.z); nor.push(0, 1, 0); uv.push(t, 0.5 + s * 0.5); const k = 0.75 + t * 0.35; col.push(k, k, k);
       }
     }
     for (let i = 0; i < S; i++) for (const s of [0, 1]) { const p = base + i * 3 + s; idx.push(p, p + 3, p + 1, p + 1, p + 3, p + 4); }
   }
-  const crown = new THREE.InstancedMesh(geom(pos, nor, uv, col, idx), mat('frond', 0.6), items.length);
-  const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.018, 0.028, 0.7, 8).translate(0, 0.35, 0), bark, items.length);
+  const leaf = mat('frond', potted ? 0.4 : 0.6);
+  if (potted) { leaf.emissive.set(0xffffff); leaf.emissiveMap = leaf.map; leaf.emissiveIntensity = 0.2; } // indoor plants stay visible at night
+  const crown = new THREE.InstancedMesh(geom(pos, nor, uv, col, idx), leaf, items.length);
+  const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.018, 0.028, potted ? 0.12 : 0.7, 8).translate(0, potted ? 0.04 : 0.35, 0), bark, items.length);
   const o = new THREE.Object3D(), c = new THREE.Color(1, 1, 1);
-  items.forEach(([x, z, h], i) => {
-    o.position.set(x, 0, z); o.rotation.y = r() * 6; o.scale.setScalar(h); o.updateMatrix();
+  items.forEach(([x, z, h, y = 0], i) => {
+    o.position.set(x, y, z); o.rotation.y = r() * 6; o.scale.setScalar(h); o.updateMatrix();
     crown.setMatrixAt(i, o.matrix); stem.setMatrixAt(i, o.matrix); crown.setColorAt(i, c);
   });
   for (const m of [crown, stem]) { m.castShadow = m.receiveShadow = true; parent.add(m); }

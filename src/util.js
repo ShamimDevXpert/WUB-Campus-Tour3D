@@ -78,6 +78,21 @@ export class Batch {
     return this;
   }
 
+  /** Any indexed geometry, for the round parts that boxes cannot make. */
+  geo(mat, geometry, matrix) {
+    const p = this._part(mat), base = p.pos.length / 3, g = matrix ? geometry.clone().applyMatrix4(matrix) : geometry;
+    const { position, normal, uv } = g.attributes;
+    for (let i = 0; i < position.count; i++) { p.pos.push(position.getX(i), position.getY(i), position.getZ(i)); p.nor.push(normal.getX(i), normal.getY(i), normal.getZ(i)); p.uv.push(uv.getX(i), uv.getY(i)); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) p.idx.push(g.index.getX(i) + base);
+    else for (let i = 0; i < position.count; i++) p.idx.push(i + base);
+    return this;
+  }
+
+  /** Upright cylinder standing on y. */
+  cyl(mat, x, y, z, r, h, { top = r, seg = 14 } = {}) {
+    return this.geo(mat, new THREE.CylinderGeometry(top, r, h, seg), new THREE.Matrix4().makeTranslation(x, y + h / 2, z));
+  }
+
   build(parent, { cast = true, receive = true, noCast = [] } = {}) {
     for (const [mat, p] of this.parts) {
       const g = new THREE.BufferGeometry();

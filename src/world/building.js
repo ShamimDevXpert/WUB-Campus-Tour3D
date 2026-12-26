@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Batch } from '../util.js';
 import { sign } from '../textures.js';
+import { createEntrance, HALL } from './entrance.js';
 
 /*
  * The WUB permanent campus building, measured by eye from photographs of the
@@ -98,9 +99,11 @@ export function createBuilding(M, lights) {
   box(M.dark, -35.4, -20, 0, 11.2, -12.2, 9.4);         // low wing
   box(M.dark, -20, -11, 0, 14.8, -4, 12.6);             // louvred link
   box(M.dark, -11, 0.2, 0, 18.4, -12.2, 12.6);          // main block, garden half
-  box(M.dark, 0.2, 24, 0, 23.2, -9.8, 9);               // main block, tall half
+  box(M.dark, 0.2, 15, 0, 23.2, -9.8, 9);               // main block, tall half, around the entrance hall
+  box(M.dark, 15, 24, HALL.ceil + 0.2, 23.2, -9.8, 9); box(M.dark, 15, 24, 0, HALL.floor - 0.1, -9.8, 12.6);
   box(M.dark, 0.2, 11, 0, 23.2, 8, 12.6);
-  box(M.dark, 19, 29.2, 0, 22.4, 8, 12.6);
+  box(M.dark, 24.2, 29.2, 0, 22.4, 8, 12.6); box(M.dark, 19, 24.2, 7.5, 22.4, 8, 12.6);
+  box(M.slab, 15, 24.2, 7.3, 7.5, 8.9, 12.8);
   box(M.white, 24, 29.2, 0, 23.2, -12.6, 9);
   box(M.cladding, 29.2, 38.6, 0, 22.4, -4, 12.8);       // dark tower, front
   box(M.cladding, 29, 38.4, 0, 28.6, -13, -4);          // dark tower, back
@@ -181,11 +184,11 @@ export function createBuilding(M, lights) {
   F.box(M.trim, 11, 15.2, 10.4, 11.5, -4, 1.4);
   F.box(M.trim, 11, 15.2, 6.7, 7.7, -4, 0.8);
   F.box(M.trim, 11, 15.2, 3.4, 4, -4, 0.5);
-  front(9).glass(M, 11, 19, 0.5, 11.2, { out: 0.05 });
+  front(9).glass(M, 11, 15, 0.5, 7.3, { out: 0.05 }); front(9).glass(M, 11, 19, 7.5, 11.2, { out: 0.05 });
   F.rail(M, 11, 15.2, 11.5, 1.3);
 
   // Right-hand bays and dark tower
-  F.box(M.white, 19, 21.9, 0, 23.6, -4, 0.35);
+  F.box(M.white, 19, 21.9, 7.5, 23.6, -4, 0.35);
   F.louvre(M, 21.9, 27, [14.8, 18.4, 22.3]);
   F.glass(M, 27, 29.2, 0.6, 22.3, { cols: 2 });
   for (const y of L.slice(1, 6)) F.box(M.trim, 26.9, 29.3, y - 0.2, y + 0.35, 0, 0.7);
@@ -203,16 +206,13 @@ export function createBuilding(M, lights) {
   box(M.white, P1 - 0.35, P1 + 0.5, py0 - 0.3, py1, pz - 1.6, pz);
   box(M.white, P0 - 0.5, P1 + 0.5, py1 - 0.65, py1, 12.8, pz);
   box(M.white, P0 - 0.5, P1 + 0.5, py0 - 0.35, py0 + 0.2, pz - 1.6, pz);
-  box(M.ceiling, P0, P1, py0 - 0.2, py0 + 0.1, 12.8, pz - 1.6);
+  box(M.soffit, P0, P1, py0 - 0.2, py0 + 0.1, 12.8, pz - 1.6);
+  for (const x of [17.6, 21, 24.4]) box(M.steel, x - 0.09, x + 0.09, py0 - 0.23, py0 - 0.2, 12.9, pz - 1.7);
   box(M.glass, P0 + 0.35, P1 - 0.35, py0 + 0.2, py1 - 0.65, pz - 1.1, pz - 0.95);
   for (let x = P0 + 0.62; x < P1 - 0.4; x += 0.46) box(M.fin, x - 0.09, x + 0.09, py0 + 0.2, py1 - 0.65, pz - 0.65, pz - 0.18);
   for (const y of [py0 + 0.9, py1 - 1.35]) box(M.fin, P0 + 0.35, P1 - 0.35, y, y + 0.14, pz - 0.72, pz - 0.6);
   box(M.soil, P0, P1, py1, py1 + 0.12, 13.2, pz - 0.4);
   for (const x of [P0 + 1.6, P1 - 1.6]) for (const z of [15, 18.5]) box(M.lamp, x - 0.3, x + 0.3, py0 - 0.24, py0 - 0.2, z - 0.3, z + 0.3);
-  F.glass(M, P0, P1, 1, 7.4, { out: 0.03, rows: 3 });
-  F.box(M.blue, 24.2, P1, 0.4, 7.4, 0, 0.35);           // blue wall seen inside the portal
-  for (const x of [18, 24]) box(M.cladding, x - 0.35, x + 0.35, 0, 7.5, 18.4, 19.1);
-  for (let i = 0; i < 4; i++) box(M.slab, P0 + 0.6, P1 - 0.6, 0, 0.6 - i * 0.15, 12.8, 14.6 + i * 0.45);
 
   // ---- Back, right to left when seen from the front -----------------------
   const K = back(-12.6);
@@ -225,7 +225,7 @@ export function createBuilding(M, lights) {
   K.box(M.red, 19.05, 19.5, 0, 22.8, -3, 0.3);
   K.box(M.red, 19.05, 19.8, 0, 7.8, -0.4, 0.55);
   // Open study terraces with two glazed floors above them
-  back(-9.8).glass(M, 12.5, 19.1, 0.5, 14.6, { rows: 8 });
+  back(-9.8).glass(M, 12.5, 15, 0.5, 14.6, { rows: 12 }); back(-9.8).glass(M, 15, 19.1, 5.4, 14.6, { rows: 8 }); back(-9.8).box(M.trim, 15, 19.1, 0.4, HALL.floor, -0.1, 0.05);
   for (const y of L.slice(1, 5)) K.box(M.trim, 12.4, 19.1, y - 0.3, y + 0.25, -2.8, 0.1);
   for (const y of L.slice(1, 4)) K.rail(M, 12.5, 19.1, y + 0.25, -0.05);
   K.glass(M, 12.5, 19.1, 15.05, 22.4, { rows: 6 });
@@ -313,6 +313,7 @@ export function createBuilding(M, lights) {
   backing.box(M.trim, 24.7, 39.3, 23.65, 25.95, 12.8, 13.05);
   backing.build(g);
 
-  return { group: g, blocks: [[-39.6, 39.6, -13.7, 13.4], [14.2, 15, 12.8, 21], [27, 27.8, 12.8, 21], [17.6, 18.4, 18.4, 19.1], [23.6, 24.4, 18.4, 19.1]] };
+  const entrance = createEntrance(M); g.add(entrance.group);
+  return { group: g, entrance, blocks: [[-39.6, HALL.x0, -13.7, 13.4], [HALL.x1, 39.6, -13.7, 13.4], [HALL.x0, HALL.x1, -13.7, HALL.z0], [14.2, 15, 12.8, 21], [27, 27.8, 12.8, 21], ...entrance.solids] };
 }
 export { emblem };

@@ -280,3 +280,87 @@ export function glow() {
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return tex(c, 1);
 }
+
+// ---- Inside the building ------------------------------------------------------
+
+/** Square floor tiles with thin joints; size in metres. */
+export function tiles(rgb, { w = 0.6, h = w, joint = 0.75, vary = 0.05, seed = 3 } = {}) {
+  const S = 512, N = 4, P = S / N, r = rng(seed), n = noise(S, 8, 5, seed + 60);
+  const [c, x] = noisePaint(S, n, [0.95, 1, 1.05].map((k) => rgb.map((v) => v * k)), 5, seed);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    x.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * vary})` : `rgba(255,255,255,${r() * vary})`; x.fillRect(i * P, j * P, P, P);
+    x.strokeStyle = `rgba(${rgb.map((v) => (v * joint) | 0)},.9)`; x.lineWidth = 1.6; x.strokeRect(i * P, j * P, P, P);
+  }
+  return tex(c, w * N, h * N);
+}
+
+/** Wood grain running along u. */
+export function wood(rgb, { contrast = 0.16, tile = 1.6, seed = 5 } = {}) {
+  const S = 512, [c, x] = canvas(S), r = rng(seed);
+  x.fillStyle = `rgb(${rgb})`; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 620; i++) {
+    const y = r() * S, k = r() < 0.6 ? 0 : 255, a = r() * contrast;
+    x.strokeStyle = `rgba(${k},${k * 0.85},${k * 0.65},${a})`; x.lineWidth = 0.6 + r() * 2.2;
+    const amp = r() * 5, ph = r() * 6.28; x.beginPath();
+    for (let u = 0; u <= S; u += 32) x.lineTo(u, y + Math.sin((u / S) * 6.283 + ph) * amp);
+    x.stroke();
+  }
+  return tex(c, tile);
+}
+
+/** Brown marble for the stair risers. */
+export function marble() {
+  const S = 512, n = noise(S, 5, 6, 88), [c, x] = noisePaint(S, n, [[70, 48, 38], [112, 82, 66], [140, 108, 90]], 12, 3), r = rng(6);
+  for (let i = 0; i < 26; i++) {
+    let px = r() * S, py = r() * S; x.strokeStyle = `rgba(222,204,188,${0.12 + r() * 0.3})`; x.lineWidth = 0.6 + r() * 1.6; x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 9; k++) { px += (r() - 0.3) * 60; py += (r() - 0.5) * 46; x.lineTo(px, py); } x.stroke();
+  }
+  return tex(c, 2.4);
+}
+
+/** Small square paving in cream and grey, as on the entrance drive. */
+export function mosaic() {
+  const S = 512, N = 16, P = S / N, [c, x] = canvas(S), r = rng(19);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = r(), t = k < 0.12 ? [150, 146, 138] : k < 0.4 ? [206, 196, 176] : [224, 216, 198], m = 0.95 + r() * 0.09;
+    x.fillStyle = `rgb(${t.map((v) => v * m)})`; x.fillRect(i * P, j * P, P, P);
+    x.strokeStyle = 'rgba(120,112,98,.55)'; x.lineWidth = 1.5; x.strokeRect(i * P, j * P, P, P);
+  }
+  return tex(c, 2.4);
+}
+
+/** Curtain folds: soft vertical shading. */
+export function folds(rgb) {
+  const [c, x] = canvas(256), r = rng(41);
+  const g = x.createLinearGradient(0, 0, 256, 0);
+  for (let i = 0; i <= 22; i++) { const k = i % 2 ? 0.55 + r() * 0.2 : 1.0 + r() * 0.25; g.addColorStop(i / 22, `rgb(${rgb.map((v) => Math.min(255, v * (i === 22 ? 1.1 : i === 0 ? 1.1 : k)))})`); }
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  return tex(c, 1.3);
+}
+
+/** A shelf of book spines, 2 m wide and 0.3 m tall. */
+export function books() {
+  const [c, x] = canvas(1024, 160), r = rng(23);
+  x.fillStyle = '#1a1512'; x.fillRect(0, 0, 1024, 160);
+  const set = ['#7b2424', '#24406e', '#2f5d46', '#b48a3a', '#d8cfbd', '#3a3a42', '#6d4a7a', '#a85832', '#8fa3b5', '#44586b'];
+  for (let px = 0; px < 1024;) {
+    if (r() < 0.05) { px += 18 + r() * 40; continue; }
+    const w = 9 + r() * 17, h = 104 + r() * 46; x.fillStyle = set[(r() * set.length) | 0]; x.fillRect(px, 160 - h, w - 1, h);
+    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(px, 160 - h, 1.5, h);
+    x.fillStyle = 'rgba(255,240,200,.65)'; x.fillRect(px + 3, 160 - h + 18, Math.max(2, w - 7), 3 + r() * 14);
+    px += w;
+  }
+  return tex(c, 2, 0.3);
+}
+
+/** Straight fade from dark to clear, and a soft-edged square: used for contact shadows. */
+export function fade() {
+  const [c, x] = canvas(8, 128), im = x.createImageData(8, 128);
+  for (let j = 0; j < 128; j++) for (let i = 0; i < 8; i++) im.data[(j * 8 + i) * 4 + 3] = 255 * Math.pow(j / 127, 2.2);
+  x.putImageData(im, 0, 0); const t = tex(c, 1); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+export function softSquare() {
+  const S = 64, [c, x] = canvas(S), im = x.createImageData(S, S), e = (v) => { const d = Math.min(v, S - 1 - v) / (S * 0.3); return d > 1 ? 1 : d * d * (3 - 2 * d); };
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) im.data[(j * S + i) * 4 + 3] = 255 * e(i) * e(j);
+  x.putImageData(im, 0, 0); const t = tex(c, 1); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
